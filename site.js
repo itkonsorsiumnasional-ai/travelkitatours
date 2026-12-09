@@ -302,6 +302,20 @@ const NAV = [
   ["kontak",   "/kontak",        "Kontak"]
 ];
 
+function originInfo(p){
+  if (p.origin === "jakarta") return { short: "Berangkat dari Jakarta", long: "Keberangkatan hanya dari Jakarta.", multi: false };
+  if (p.origin === "multi") {
+    const c = p.cities || [];
+    const where = p.allCities ? "seluruh kota/airport di Indonesia" : c.join(", ");
+    return {
+      short: p.allCities ? "Dari seluruh kota di Indonesia" : c.length ? "Dari " + c.slice(0, 3).join(", ") + (c.length > 3 ? " +" + (c.length - 3) : "") : "Bisa dari kota lain",
+      long: where ? "Bisa berangkat dari " + where + "." : "Bisa berangkat dari kota lain, konfirmasi lewat WhatsApp.",
+      multi: true
+    };
+  }
+  return null;
+}
+
 function packageCard(p){
   const msg = `Halo TravelKita, saya tertarik paket ${p.name} (${p.days} hari ${p.nights} malam). Boleh minta jadwal dan harga terbaru?`;
   const detail = `/detail?p=${p.slug}`;
@@ -324,6 +338,7 @@ function packageCard(p){
       <div class="card-body">
         <h3><a href="${detail}" style="color:inherit;text-decoration:none">${p.name}</a></h3>
         <div class="meta"><span>${p.days} hari ${p.nights} malam</span><span>${p.type === "Thailand" ? "1 Negara" : p.type}</span></div>
+        ${originInfo(p) ? `<div class="meta" style="color:var(--blue-700)"><span>✈️ ${originInfo(p).short}</span></div>` : ""}
         <ul>${p.items.map(i => `<li>${i}</li>`).join("")}</ul>
         <div class="price">${price}</div>
         <a class="btn btn-outline" href="${detail}" style="margin-bottom:10px">Lihat detail paket</a>
