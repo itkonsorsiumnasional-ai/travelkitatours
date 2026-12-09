@@ -133,12 +133,15 @@
     deps.forEach(x => { const k = x.date.toLocaleDateString("id-ID", { month: "long", year: "numeric" }); (byMonth[k] = byMonth[k] || []).push(x); });
     const hasPeak = deps.some(x => x.peak);
     const routeTxt = p.dest.split(" ").join(", ");
+    const og = originInfo(p);
+    const ogLine = og ? `<p class="sch-note">✈️ ${og.long}</p>` : "";
     let schedHtml = "";
     if (deps.length) {
       const kotaMsg = `Halo TravelKita, saya ingin berangkat dari kota lain untuk paket ${p.name}. Bisa dibantu?`;
       schedHtml = `<div class="d-box sch">
         <h2>Jadwal Keberangkatan 2026 &amp; 2027</h2>
         <p class="sch-sub">${p.name} — ${routeTxt}</p>
+        ${ogLine}
         ${hasPeak ? `<p class="sch-note">Tanggal berwarna <span class="peak-label">merah</span> adalah periode High Season.</p>` : ""}
         ${Object.entries(byMonth).map(([m, arr]) => `<details><summary>${m}</summary><div class="d-dates">${arr.map(x => {
           const full = fullDate(x.date);
@@ -146,7 +149,7 @@
           return `<a class="d-date${x.peak ? " peak" : ""}" href="${wa(m2)}" target="_blank" rel="noopener" title="Tanya ketersediaan ${full}">${rangeTxt(x.date)}</a>`;
         }).join("")}</div></details>`).join("")}
         <p class="d-hint">Klik tanggal untuk tanya ketersediaan kursi lewat WhatsApp. Jadwal dan harga dapat berubah.</p>
-        <a class="d-cta" href="${wa(kotaMsg)}" target="_blank" rel="noopener">✈️ Bisa berangkat dari kota lainnya</a>
+        ${!og || og.multi ? `<a class="d-cta" href="${wa(kotaMsg)}" target="_blank" rel="noopener">✈️ Bisa berangkat dari kota lainnya</a>` : ""}
       </div>`;
     } else if (p.daily) {
       const today = isoOf(new Date());
@@ -155,6 +158,7 @@
       schedHtml = `<div class="d-box sch">
         <h2>Pilih Tanggal Keberangkatan</h2>
         <p class="sch-sub">${p.name} — ${routeTxt}</p>
+        ${ogLine}
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
           <input type="date" id="dpick" min="${minD}" max="${p.daily[1]}" aria-label="Tanggal keberangkatan" style="padding:10px 14px;border:2px solid #d3def2;border-radius:12px;font:inherit">
           <button type="button" class="btn btn-wa" id="dgo">Tanya tanggal ini</button>
@@ -171,6 +175,7 @@
         <div class="d-main">
           ${p.image ? `<img class="d-img" src="${p.image}" alt="Brosur ${p.name}" onerror="this.style.display='none'">` : ""}
 
+          ${og && !deps.length && !p.daily ? `<div class="d-box"><h2>Kota Keberangkatan</h2><p>${og.long}</p></div>` : ""}
           ${p.schedule ? `<div class="d-box"><h2>Jadwal Keberangkatan</h2><ul class="plain">${li(p.schedule)}</ul></div>` : ""}
 
           ${p.itinerary ? `<div class="d-box"><h2>Itinerary</h2>
